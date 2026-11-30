@@ -14,6 +14,16 @@ export const GET_REPOSITORIES = gql`
   ${REPOSITORY_BASE_FIELDS}
 `;
 
+export const GET_REPOSITORY = gql`
+  query GetRepository($id: ID!) {
+    repository(id: $id) {
+      ...RepositoryBaseFields
+      url
+    }
+  }
+  ${REPOSITORY_BASE_FIELDS}
+`;
+
 export const ME = gql`
   query {
     me {
