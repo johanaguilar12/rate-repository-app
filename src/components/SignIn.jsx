@@ -1,5 +1,6 @@
 import { Pressable, StyleSheet, TextInput, View } from 'react-native';
 import { useFormik } from 'formik';
+import * as yup from 'yup';
 import theme from '../theme';
 import Text from './Text';
 
@@ -9,6 +10,9 @@ const styles = StyleSheet.create({
     padding: 15,
     gap: 12,
   },
+  fieldGroup: {
+    gap: 4,
+  },
   input: {
     borderWidth: 1,
     borderColor: '#c8ccd0',
@@ -16,7 +20,11 @@ const styles = StyleSheet.create({
     paddingHorizontal: 12,
     paddingVertical: 12,
     fontSize: theme.fontSizes.body,
+    fontFamily: theme.fonts.main,
     color: theme.colors.textPrimary,
+  },
+  inputError: {
+    borderColor: theme.colors.error,
   },
   button: {
     backgroundColor: theme.colors.primary,
@@ -31,30 +39,57 @@ const initialValues = {
   password: '',
 };
 
+const validationSchema = yup.object().shape({
+  username: yup.string().required('Username is required'),
+  password: yup.string().required('Password is required'),
+});
+
 export const SignInContainer = ({ onSubmit }) => {
   const formik = useFormik({
     initialValues,
+    validationSchema,
     onSubmit,
   });
 
+  const hasUsernameError = Boolean(
+    formik.touched.username && formik.errors.username
+  );
+  const hasPasswordError = Boolean(
+    formik.touched.password && formik.errors.password
+  );
+
   return (
     <View style={styles.container}>
-      <TextInput
-        style={styles.input}
-        placeholder="Username"
-        placeholderTextColor={theme.colors.textSecondary}
-        autoCapitalize="none"
-        value={formik.values.username}
-        onChangeText={formik.handleChange('username')}
-      />
-      <TextInput
-        style={styles.input}
-        placeholder="Password"
-        placeholderTextColor={theme.colors.textSecondary}
-        secureTextEntry
-        value={formik.values.password}
-        onChangeText={formik.handleChange('password')}
-      />
+      <View style={styles.fieldGroup}>
+        <TextInput
+          style={[styles.input, hasUsernameError && styles.inputError]}
+          placeholder="Username"
+          placeholderTextColor={theme.colors.textSecondary}
+          autoCapitalize="none"
+          value={formik.values.username}
+          onChangeText={formik.handleChange('username')}
+          onBlur={formik.handleBlur('username')}
+        />
+        {hasUsernameError && (
+          <Text color="error">{formik.errors.username}</Text>
+        )}
+      </View>
+
+      <View style={styles.fieldGroup}>
+        <TextInput
+          style={[styles.input, hasPasswordError && styles.inputError]}
+          placeholder="Password"
+          placeholderTextColor={theme.colors.textSecondary}
+          secureTextEntry
+          value={formik.values.password}
+          onChangeText={formik.handleChange('password')}
+          onBlur={formik.handleBlur('password')}
+        />
+        {hasPasswordError && (
+          <Text color="error">{formik.errors.password}</Text>
+        )}
+      </View>
+
       <Pressable style={styles.button} onPress={formik.handleSubmit}>
         <Text color="white" fontWeight="bold">
           Sign in
