@@ -13,3 +13,16 @@ export const REPOSITORY_BASE_FIELDS = gql`
     ownerAvatarUrl
   }
 `;
+
+export const REVIEW_BASE_FIELDS = gql`
+  fragment ReviewBaseFields on Review {
+    id
+    text
+    rating
+    createdAt
+    user {
+      id
+      username
+    }
+  }
+`;

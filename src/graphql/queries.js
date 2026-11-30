@@ -1,5 +1,5 @@
 import { gql } from '@apollo/client';
-import { REPOSITORY_BASE_FIELDS } from './fragments';
+import { REPOSITORY_BASE_FIELDS, REVIEW_BASE_FIELDS } from './fragments';
 
 export const GET_REPOSITORIES = gql`
   query {
@@ -19,9 +19,17 @@ export const GET_REPOSITORY = gql`
     repository(id: $id) {
       ...RepositoryBaseFields
       url
+      reviews {
+        edges {
+          node {
+            ...ReviewBaseFields
+          }
+        }
+      }
     }
   }
   ${REPOSITORY_BASE_FIELDS}
+  ${REVIEW_BASE_FIELDS}
 `;
 
 export const ME = gql`
