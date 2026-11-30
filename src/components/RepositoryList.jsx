@@ -1,10 +1,18 @@
 import { useState } from 'react';
-import { FlatList, Pressable, View, StyleSheet } from 'react-native';
+import {
+  FlatList,
+  Pressable,
+  TextInput,
+  View,
+  StyleSheet,
+} from 'react-native';
 import { Picker } from '@react-native-picker/picker';
 import { useNavigate } from 'react-router-native';
+import { useDebounce } from 'use-debounce';
 import useRepositories from '../hooks/useRepositories';
 import theme from '../theme';
 import RepositoryItem from './RepositoryItem';
+import Text from './Text';
 
 const styles = StyleSheet.create({
   separator: {
@@ -12,6 +20,27 @@ const styles = StyleSheet.create({
   },
   headerContainer: {
     padding: 12,
+    gap: 10,
+  },
+  searchWrapper: {
+    backgroundColor: theme.colors.white,
+    borderRadius: 4,
+    borderWidth: 1,
+    borderColor: '#c8ccd0',
+    flexDirection: 'row',
+    alignItems: 'center',
+    paddingHorizontal: 12,
+  },
+  searchInput: {
+    flex: 1,
+    paddingVertical: 12,
+    fontSize: theme.fontSizes.body,
+    fontFamily: theme.fonts.main,
+    color: theme.colors.textPrimary,
+  },
+  clearButton: {
+    paddingLeft: 8,
+    paddingVertical: 4,
   },
   pickerWrapper: {
     backgroundColor: theme.colors.white,
@@ -34,24 +63,55 @@ const ORDER_VARIABLES = {
 
 const ItemSeparator = () => <View style={styles.separator} />;
 
-const RepositoryOrderPicker = ({ selectedOrder, onOrderChange }) => (
+const RepositoryListHeader = ({
+  searchQuery,
+  onSearchChange,
+  selectedOrder,
+  onOrderChange,
+}) => (
   <View style={styles.headerContainer}>
-    <View style={styles.pickerWrapper}>
-      <Picker
-        style={styles.picker}
-        selectedValue={selectedOrder}
-        onValueChange={onOrderChange}
-      >
-        <Picker.Item label="Latest repositories" value="latest" />
-        <Picker.Item label="Highest rated repositories" value="highest" />
-        <Picker.Item label="Lowest rated repositories" value="lowest" />
-      </Picker>
-    </View>
+    {onSearchChange && (
+      <View style={styles.searchWrapper}>
+        <TextInput
+          style={styles.searchInput}
+          placeholder="Filter repositories..."
+          placeholderTextColor={theme.colors.textSecondary}
+          autoCapitalize="none"
+          value={searchQuery}
+          onChangeText={onSearchChange}
+        />
+        {Boolean(searchQuery) && (
+          <Pressable
+            style={styles.clearButton}
+            onPress={() => onSearchChange('')}
+          >
+            <Text color="textSecondary" fontWeight="bold">
+              ✕
+            </Text>
+          </Pressable>
+        )}
+      </View>
+    )}
+    {onOrderChange && (
+      <View style={styles.pickerWrapper}>
+        <Picker
+          style={styles.picker}
+          selectedValue={selectedOrder}
+          onValueChange={onOrderChange}
+        >
+          <Picker.Item label="Latest repositories" value="latest" />
+          <Picker.Item label="Highest rated repositories" value="highest" />
+          <Picker.Item label="Lowest rated repositories" value="lowest" />
+        </Picker>
+      </View>
+    )}
   </View>
 );
 
 export const RepositoryListContainer = ({
   repositories,
+  searchQuery = '',
+  onSearchChange,
   selectedOrder = 'latest',
   onOrderChange,
   onRepositoryPress,
@@ -60,13 +120,17 @@ export const RepositoryListContainer = ({
     ? repositories.edges.map((edge) => edge.node)
     : [];
 
+  const hasHeader = Boolean(onSearchChange || onOrderChange);
+
   return (
     <FlatList
       data={repositoryNodes}
       ItemSeparatorComponent={ItemSeparator}
       ListHeaderComponent={
-        onOrderChange ? (
-          <RepositoryOrderPicker
+        hasHeader ? (
+          <RepositoryListHeader
+            searchQuery={searchQuery}
+            onSearchChange={onSearchChange}
             selectedOrder={selectedOrder}
             onOrderChange={onOrderChange}
           />
@@ -84,12 +148,19 @@ export const RepositoryListContainer = ({
 
 const RepositoryList = () => {
   const [selectedOrder, setSelectedOrder] = useState('latest');
-  const { repositories } = useRepositories(ORDER_VARIABLES[selectedOrder]);
+  const [searchQuery, setSearchQuery] = useState('');
+  const [debouncedSearchQuery] = useDebounce(searchQuery, 500);
+  const { repositories } = useRepositories({
+    ...ORDER_VARIABLES[selectedOrder],
+    searchKeyword: debouncedSearchQuery,
+  });
   const navigate = useNavigate();
 
   return (
     <RepositoryListContainer
       repositories={repositories}
+      searchQuery={searchQuery}
+      onSearchChange={setSearchQuery}
       selectedOrder={selectedOrder}
       onOrderChange={setSelectedOrder}
       onRepositoryPress={(id) => navigate(`/repositories/${id}`)}
