@@ -3,19 +3,30 @@ import { REPOSITORY_BASE_FIELDS, REVIEW_BASE_FIELDS } from './fragments';
 
 export const GET_REPOSITORIES = gql`
   query GetRepositories(
+    $first: Int
+    $after: String
     $orderBy: AllRepositoriesOrderBy
     $orderDirection: OrderDirection
     $searchKeyword: String
   ) {
     repositories(
+      first: $first
+      after: $after
       orderBy: $orderBy
       orderDirection: $orderDirection
       searchKeyword: $searchKeyword
     ) {
+      totalCount
       edges {
         node {
           ...RepositoryBaseFields
         }
+        cursor
+      }
+      pageInfo {
+        endCursor
+        startCursor
+        hasNextPage
       }
     }
   }

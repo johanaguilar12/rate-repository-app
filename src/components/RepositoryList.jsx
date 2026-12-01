@@ -110,6 +110,7 @@ const RepositoryListHeader = ({
 
 export const RepositoryListContainer = ({
   repositories,
+  onEndReached,
   searchQuery = '',
   onSearchChange,
   selectedOrder = 'latest',
@@ -142,6 +143,8 @@ export const RepositoryListContainer = ({
         </Pressable>
       )}
       keyExtractor={(item) => item.id}
+      onEndReached={onEndReached}
+      onEndReachedThreshold={0.5}
     />
   );
 };
@@ -150,7 +153,8 @@ const RepositoryList = () => {
   const [selectedOrder, setSelectedOrder] = useState('latest');
   const [searchQuery, setSearchQuery] = useState('');
   const [debouncedSearchQuery] = useDebounce(searchQuery, 500);
-  const { repositories } = useRepositories({
+  const { repositories, fetchMore } = useRepositories({
+    first: 8,
     ...ORDER_VARIABLES[selectedOrder],
     searchKeyword: debouncedSearchQuery,
   });
@@ -159,6 +163,7 @@ const RepositoryList = () => {
   return (
     <RepositoryListContainer
       repositories={repositories}
+      onEndReached={fetchMore}
       searchQuery={searchQuery}
       onSearchChange={setSearchQuery}
       selectedOrder={selectedOrder}
