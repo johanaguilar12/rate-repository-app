@@ -24,6 +24,18 @@
     },
     "web": {
       "favicon": "./assets/favicon.png"
+    },
+    "extra": {
+      "eas": {
+        "projectId": "bb6ccd33-6ad6-4efa-9e13-7081f3093337"
+      }
+    },
+    "owner": "jaguilarrr",
+    "runtimeVersion": {
+      "policy": "appVersion"
+    },
+    "updates": {
+      "url": "https://u.expo.dev/bb6ccd33-6ad6-4efa-9e13-7081f3093337"
     }
   }
 }
